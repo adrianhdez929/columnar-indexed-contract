@@ -1,0 +1,55 @@
+services:
+  monetdb:
+    image: monetdb/monetdb:latest
+    container_name: monetdb
+    environment:
+      - MONETDB_PASSWORD=monetdb
+      - MONETDB_USERNAME=monetdb
+      - MDB_DB_ADMIN_PASS=monetdb
+      - MONETDB_DATABASE=monetdb
+    ports:
+      - "50000:50000"
+    volumes:
+      - monetdb_data:/var/monetdb5/dbfarm
+    healthcheck:
+      test: ["CMD", "monetdb", "status", "monetdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: library/postgres:15-alpine
+    ports:
+      - 5432:5432
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+
+  # daemon:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: blockchain-daemon
+  #   depends_on:
+  #     monetdb:
+  #       condition: service_healthy
+  #   environment:
+  #     - MONETDB_HOST=monetdb
+  #     - MONETDB_PORT=50000
+  #     - MONETDB_USER=monetdb
+  #     - MONETDB_PASSWORD=monetdb
+  #     - MONETDB_DATABASE=monetdb
+  #   command: ["daemon"]
+  #   volumes:
+  #     - ./logs:/app/logs
+  #   restart: unless-stopped
+
+volumes:
+  monetdb_data:
+    driver: local
+  postgres_data:
